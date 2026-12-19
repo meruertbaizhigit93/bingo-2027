@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8a5cc8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Бинго 2027">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Бинго 2027</title>
+<style>
+@font-face{font-family:Rubik;src:url(Rubik.ttf);font-weight:300 900;font-display:swap}
+@font-face{font-family:Caveat;src:url(Caveat.ttf);font-weight:400 700;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6f8,#1d1424);--card:light-dark(#ffffff,#2a1f33);--ink:light-dark(#241a30,#f3ecf7);--soft:light-dark(#4f4260,#c9bcd6);
+--line:light-dark(#8d6cc0,#9d85c9);--acc:light-dark(#b8325a,#ff8fae);
+--c0:#8a5cc8;--c1:#d9506e;--c2:#3a82c0;--c3:#c98a10;--c4:#2f9a68;
+--l0:light-dark(#e2d2f7,#3b2b55);--l1:light-dark(#f9d0d9,#4d2533);--l2:light-dark(#cfe5f5,#1f3649);--l3:light-dark(#fbe6ad,#47381a);--l4:light-dark(#cdeedd,#1c3d2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(circle at 0 0,light-dark(#f8cfd8,#3a1f33) 0,transparent 45%),radial-gradient(circle at 100% 8%,light-dark(#d9cbf3,#2c2147) 0,transparent 45%),radial-gradient(circle at 100% 100%,light-dark(#c9e9d9,#16302a) 0,transparent 40%);background-attachment:fixed}
+main{max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 12px 110px}
+header{text-align:center}
+h1{margin:0;font-size:34px;line-height:1.05;font-weight:700}
+h1 em{display:block;font:700 46px/1 Caveat,cursive;color:var(--acc)}
+.sub{color:var(--soft);font-size:15px;margin:6px 0 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -4px 18px rgba(80,40,110,.15);z-index:5}
+nav button{flex:1;max-width:220px;min-height:48px;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:16px;font:600 16px Rubik,sans-serif}
+nav button[aria-pressed=true]{background:var(--c0);border-color:var(--c0);color:#fff}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.board{margin-top:14px;background:var(--card);border-radius:22px;padding:10px;box-shadow:0 6px 22px rgba(80,40,110,.15)}
+.cats,.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cat{text-align:center;font-size:11px;font-weight:600;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:3px;padding-bottom:6px}
+.cat i{width:26px;height:26px;border-radius:50%;color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:14px}
+.cell{position:relative;aspect-ratio:1/1.12;border:2px solid;border-radius:12px;font:500 clamp(9px,2.6vw,12.5px)/1.15 Rubik,sans-serif;color:var(--ink);padding:2px;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;hyphens:auto}
+.cell.free{border:none;background:linear-gradient(135deg,#ef9fb3,#bc9ce8);font:700 clamp(11px,3.3vw,19px)/1 Caveat,cursive;overflow-wrap:normal;color:#3a2250}
+.stk{position:absolute;width:80%;aspect-ratio:1;top:50%;left:50%;translate:-50% -50%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:700 clamp(6.5px,1.9vw,10px)/1.05 Rubik,sans-serif;overflow-wrap:normal;white-space:nowrap;transform:rotate(-8deg);box-shadow:0 3px 8px rgba(0,0,0,.25);animation:pop .35s ease-out}
+.stk b{font-size:clamp(18px,5.5vw,28px);line-height:1}
+.cell.line{box-shadow:0 0 0 3px var(--acc),0 0 12px var(--acc)}
+@keyframes pop{0%{transform:scale(.2) rotate(-30deg)}70%{transform:scale(1.12) rotate(-4deg)}100%{transform:scale(1) rotate(-8deg)}}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stats div{flex:1;background:var(--card);border-radius:16px;padding:10px;text-align:center;font-size:13px;color:var(--soft)}
+.stats b{display:block;font-size:26px;color:var(--ink)}
+h2{font-size:22px;margin:22px 0 8px}h2 em{font:700 28px Caveat,cursive;color:var(--acc)}
+.tk{display:flex;align-items:stretch;background:var(--card);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.tk span{width:96px;flex:none;color:#fff;padding:8px 10px;font:600 14px/1.2 Rubik,sans-serif;display:flex;flex-direction:column;justify-content:center}
+.tk span small{font:700 17px Caveat,cursive}
+.tk.got span::after{content:"ашылды ✦";font-size:11px;margin-top:2px}
+input[type=text]{width:100%;font:16px Rubik,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:2px dashed var(--line);padding:8px 4px;margin:6px 10px}
+.hint{font-size:14px;color:var(--soft);text-align:center;margin:10px 0 0}
+.sheet{position:fixed;inset:0;background:rgba(30,15,40,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.panel{background:var(--card);width:100%;max-width:640px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.panel h3{margin:0 0 4px;font-size:18px}
+.panel p{margin:0 0 12px;color:var(--soft);font-size:14px}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick{min-height:84px;border:none;border-radius:50%;aspect-ratio:1;max-width:96px;justify-self:center;width:100%;color:#fff;font:700 11px/1.1 Rubik,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.pick b{font-size:26px}
+.row{display:flex;gap:8px;margin-top:14px}
+.row button{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 15px Rubik,sans-serif}
+.row button.main{background:var(--c0);border-color:var(--c0);color:#fff}
+.panel input{margin:4px 0 0;width:100%}
+.toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;background:linear-gradient(135deg,#d9506e,#8a5cc8);color:#fff;padding:20px 30px;border-radius:26px;text-align:center;z-index:10;transition:.3s}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.toast b{display:block;font:700 46px/1 Caveat,cursive}
+/* tracker */
+.month{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.month button{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
+.month strong{font-size:20px}
+.days{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 6px}
+.day{flex:none;scroll-snap-align:center;width:50px;min-height:62px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 18px Rubik,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.day small{font-size:11px;font-weight:500;color:var(--soft)}
+.day i{width:10px;height:10px;border-radius:50%;background:transparent}
+.day[aria-pressed=true]{background:var(--c0);border-color:var(--c0);color:#fff}.day[aria-pressed=true] small{color:#fff}
+.habit{background:var(--card);border-radius:16px;padding:10px 12px;margin-top:8px;border-left:6px solid}
+.hrow{display:flex;align-items:center;gap:10px}
+.hrow label{flex:1;font-weight:500}
+.tick{width:46px;height:46px;flex:none;border-radius:12px;border:2.5px solid;background:transparent;font-size:24px;color:#fff;display:flex;align-items:center;justify-content:center}
+.dots{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:2px;margin-top:8px}
+.dots i{aspect-ratio:1;border-radius:50%;border:1.5px solid}
+.cnt{font-size:13px;color:var(--soft);white-space:nowrap}
+.moods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mood{min-height:54px;border-radius:14px;border:2.5px solid;background:var(--card);color:var(--ink);padding:0 2px;font:500 13px Rubik,sans-serif}
+.edit{margin-top:12px;width:100%;min-height:48px;border-radius:14px;border:2px dashed var(--line);background:transparent;color:var(--ink);font:500 15px Rubik,sans-serif}
+.note{font-size:12.5px;color:var(--soft);text-align:center;margin-top:16px}
+.inst{margin-top:14px;background:var(--card);border:2px solid var(--c0);border-radius:18px;padding:14px 16px;font-size:15px}
+.inst b{display:block;font-size:17px;margin-bottom:4px}
+.inst ol{margin:6px 0 0;padding-left:20px}.inst li{margin:3px 0}
+.inst .row{margin-top:10px}
+.gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.gate .box{background:var(--card);border-radius:24px;padding:24px 20px;max-width:420px;width:100%;text-align:center;box-shadow:0 8px 30px rgba(80,40,110,.2)}
+.gate h2{margin:0 0 6px}.gate p{color:var(--soft);font-size:15px;margin:0 0 14px}
+.gate input{width:100%;margin:0 0 12px;text-align:center;font:600 20px Rubik,sans-serif;letter-spacing:1px;text-transform:uppercase;border:2px solid var(--line);border-radius:14px;padding:12px;background:transparent;color:var(--ink)}
+.gate button{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--c0);color:#fff;font:600 17px Rubik,sans-serif}
+.gate .err{color:var(--acc);font-weight:600;min-height:22px;margin:8px 0 0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.stk{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><form class="box" id="gForm"><h2>🔒 Бинго 2027</h2><p>Сатып алғанда берілген белсендіру кодын енгізіңіз</p>
+<input id="gCode" autocomplete="off" autocapitalize="characters" placeholder="BNG-XXXX-XXXX" aria-label="Белсендіру коды"><button type="submit">Ашу</button><p class="err" id="gErr"></p>
+<p style="margin-top:10px;font-size:13px">Код жоқ па? Бингоны сатып алу үшін WhatsApp-қа жазыңыз.</p></form></div>
+<main>
+<header><h1>Басты кейіпкер<em id="ttl">бингосы 2027</em></h1><p class="sub" id="subt">Шаршыны бас та, стикер жабыстыр</p></header>
+<div class="inst" id="inst" hidden><b>📲 Телефонның бетіне қос</b><span id="instTxt"></span>
+ <div class="row"><button class="main" id="instBtn" hidden>Орнату</button><button id="instNo">Кейін</button></div></div>
+
+<section id="v-bingo">
+ <div class="board"><div class="cats" id="cats"></div><div class="grid" id="grid"></div></div>
+ <div class="stats"><div><b id="sDone">0</b>орындалды</div><div><b id="sLines">0</b>бинго сызық</div><div><b id="sLeft">24</b>қалды</div></div>
+ <p class="hint">Мақсатты өзгерту үшін шаршыны басып, «Мәтінді өзгерту» таңда.</p>
+ <h2>Өзіме не <em>сыйлаймын</em></h2>
+ <div id="tickets"></div>
+</section>
+
+<section id="v-track" hidden>
+ <div class="month"><button id="mPrev" aria-label="Алдыңғы ай">‹</button><strong id="mName"></strong><button id="mNext" aria-label="Келесі ай">›</button></div>
+ <div class="days" id="days"></div>
+ <div id="habits"></div>
+ <h2>Бүгінгі <em>көңіл-күйім</em></h2>
+ <div class="moods" id="moods"></div>
+ <button class="edit" id="hEdit">✎ Әдеттердің атын өзгерту</button>
+</section>
+<p class="note" id="saveNote">Белгілерің осы телефонда сақталады. Интернетсіз де жұмыс істейді.</p>
+</main>
+
+<nav><button id="tBingo" aria-pressed="true">✦ Бинго</button><button id="tTrack" aria-pressed="false">✓ Әдет трекері</button></nav>
+
+<div class="sheet" id="sheet"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+ <h3 id="pTitle"></h3><p>Стикер таңда:</p>
+ <div class="picks" id="picks"></div>
+ <div id="editBox" hidden><input type="text" id="goalInput" aria-label="Мақсат мәтіні"></div>
+ <div class="row"><button id="pEdit">✎ Мәтінді өзгерту</button><button id="pClear">Стикерді алу</button></div>
+ <div class="row"><button class="main" id="pClose">Жабу</button></div>
+</div></div>
+
+<div class="sheet" id="hSheet"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="hTitle">
+ <h3 id="hTitle">Әдеттерім</h3><p>Атын өзгерт немесе бос қалдыр (бос әдет көрінбейді):</p>
+ <div id="hInputs"></div>
+ <div class="row"><button class="main" id="hSave">Сақтау</button></div>
+</div></div>
+
+<div class="toast" id="toast"><b>БИНГО!</b><span id="toastTxt">Өзіңе сыйлық жаса ✦</span></div>
+
+<script>
+{
+const CATS=[["Өзіме күтім","✿"],["Отбасы және достар","♥"],["Саяхат","✈"],["Ақша және жұмыс","★"],["Денсаулық және образ","❀"]];
+const GOALS=["Аптасына 1 кеш телефонсыз","Ата-анаммен бір күн бірге демалу","Бір жылда 2 жаңа қалаға бару","3 айлық жинақ ақша жинау","30 күн сайын 10 000 қадам",
+"Айына 1 кітап оқу","Достарыммен пикник жасау","Теңізде күн батысын көру","Instagram: 10 000 жазылушы","Таңғы 7-де тұруды 21 күн ұстау",
+"5 жаңа рецепт үйрену","Ағама/әпкеме тосын сый жасау","FREE","Жаңа табыс көзін табу","Бір ай тәттісіз",
+"Таңғы күнделік: 30 күн","Жылдың фотоальбомын жасау","Тауға шығып, таң атқанын көру","Онлайн курсты бітіру","Кәсіби фотосессия",
+"Өзіме арналған бір күн: SPA","Бір адамға жақсылық жасау","Шетелге алғаш рет ұшу","Табысты 2 есе көбейту","Толық медициналық тексеру"];
+const STK=[["✓","Орындалды","#2f9a68"],["★","Мен істедім!","#c98a10"],["♥","Жарайсың!","#d9506e"],["✦","БИНГО!","#8a5cc8"],["✿","Тағы бір қадам","#3a82c0"],["❀","Керемет!","#e0609a"]];
+const HAB=["2 литр су ішу","10 бет кітап оқу","10 000 қадам","Таңғы жаттығу","Тәттісіз күн","23:00-ге дейін ұйықтау"];
+const MOODS=[["керемет","#2f9a68"],["жақсы","#3a82c0"],["орташа","#c98a10"],["шаршадым","#d9506e"]];
+const MON=["Қаңтар","Ақпан","Наурыз","Сәуір","Мамыр","Маусым","Шілде","Тамыз","Қыркүйек","Қазан","Қараша","Желтоқсан"];
+const LINES=[];for(let i=0;i<5;i++){LINES.push([0,1,2,3,4].map(j=>i*5+j));LINES.push([0,1,2,3,4].map(j=>j*5+i))}LINES.push([0,6,12,18,24],[4,8,12,16,20]);
+const KEY="bingo2027-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const now=new Date();
+let S={goals:GOALS.slice(),marks:{},rewards:["","","",""],habits:HAB.concat(["",""]),track:{},mood:{}};
+let view="bingo",cur=null,ym=[now.getFullYear(),now.getMonth()],selDay=now.getDate();
+try{const l=JSON.parse(localStorage.getItem(KEY)||"null");if(l)S=Object.assign(S,l)}catch(e){}
+
+const lineSet=()=>{const m=i=>i===12||S.marks[i];return LINES.filter(l=>l.every(m))};
+function renderBingo(){
+ $("cats").innerHTML=CATS.map(([n,s],i)=>`<div class="cat"><i style="background:var(--c${i})">${s}</i>${n}</div>`).join("");
+ const ls=lineSet(),inL=new Set(ls.flat());
+ $("grid").innerHTML=S.goals.map((g,i)=>{const c=i%5;
+  if(i===12)return `<button class="cell free" data-i="12">өзімді<br>еркелетемін</button>`;
+  const m=S.marks[i],st=m!=null?STK[m]:null;
+  return `<button class="cell${inL.has(i)?" line":""}" data-i="${i}" style="background:var(--l${c});border-color:var(--c${c})" aria-label="${esc(g)}${st?", белгіленген":""}">${esc(g)}${st?`<span class="stk" style="background:${st[2]}"><b>${st[0]}</b>${st[1]}</span>`:""}</button>`}).join("");
+ const done=Object.keys(S.marks).length;$("sDone").textContent=done;$("sLines").textContent=ls.length;$("sLeft").textContent=24-done;
+ const names=["1 сызық","2 сызық","3 сызық","бүкіл карта"],need=[1,2,3,12],cols=["--c0","--c1","--c2","--c3"];
+ $("tickets").innerHTML=names.map((n,i)=>`<div class="tk${ls.length>=need[i]?" got":""}"><span style="background:var(${cols[i]})"><small>билет</small>${n}</span><input type="text" id="rw${i}" data-r="${i}" placeholder="сыйлығым..." value="${esc(S.rewards[i]||"")}"></div>`).join("");
+}
+function openCell(i){cur=i;$("pTitle").textContent=i===12?"Өзімді еркелетемін":S.goals[i];$("editBox").hidden=true;$("pEdit").hidden=i===12;$("goalInput").value=S.goals[i];
+ $("picks").innerHTML=STK.map((s,k)=>`<button class="pick" data-k="${k}" style="background:${s[2]}"><b>${s[0]}</b>${s[1]}</button>`).join("");
+ $("pClear").hidden=S.marks[i]==null;$("picks").hidden=i===12;$("sheet").classList.add("on")}
+function closeSheet(){if(cur!=null&&!$("editBox").hidden){const v=$("goalInput").value.trim();if(v&&v!==S.goals[cur]){S.goals[cur]=v;save()}}$("sheet").classList.remove("on");cur=null;renderBingo()}
+function stick(k){const before=lineSet().length;S.marks[cur]=k;save();$("sheet").classList.remove("on");cur=null;renderBingo();const after=lineSet().length;
+ if(after>before)toast(after>=12?"Бүкіл карта! Сен — нағыз басты кейіпкер ✦":`${after} сызық! Билетіңді аш ✦`)}
+function toast(t){$("toastTxt").textContent=t;$("toast").classList.add("on");setTimeout(()=>$("toast").classList.remove("on"),2600)}
+
+const mk=()=>ym[0]+"-"+String(ym[1]+1).padStart(2,"0");
+const dim=()=>new Date(ym[0],ym[1]+1,0).getDate();
+function renderTrack(){
+ const k=mk(),T=S.track[k]||{},M=S.mood[k]||{},n=dim();if(selDay>n)selDay=n;
+ $("mName").textContent=MON[ym[1]]+" "+ym[0];
+ const wd=["Жс","Дс","Сс","Ср","Бс","Жм","Сб"];
+ $("days").innerHTML=Array.from({length:n},(_,d)=>{d++;const mo=M[d];return `<button class="day" data-d="${d}" aria-pressed="${d===selDay}"><small>${wd[new Date(ym[0],ym[1],d).getDay()]}</small>${d}<i style="background:${mo!=null?MOODS[mo][1]:"transparent"}"></i></button>`}).join("");
+ $("habits").innerHTML=S.habits.map((h,i)=>{if(!h)return"";const c=`var(--c${i%5})`,days=T[i]||[],on=days.includes(selDay);
+  return `<div class="habit" style="border-color:${c}"><div class="hrow"><label for="hb${i}">${esc(h)}</label><span class="cnt">${days.length}/${n}</span><button class="tick" id="hb${i}" data-h="${i}" aria-pressed="${on}" style="border-color:${c};background:${on?c:"transparent"}">${on?"✓":""}</button></div>
+  <div class="dots">${Array.from({length:31},(_,d)=>d<n?`<i style="border-color:${c};background:${days.includes(d+1)?c:"transparent"}"></i>`:"<i style='border:0'></i>").join("")}</div></div>`}).join("");
+ $("moods").innerHTML=MOODS.map(([t,c],i)=>`<button class="mood" data-m="${i}" aria-pressed="${M[selDay]===i}" style="border-color:${c};${M[selDay]===i?`background:${c};color:#fff`:""}">${t}</button>`).join("");
+ const sel=$("days").querySelector('[aria-pressed=true]');sel&&sel.scrollIntoView({block:"nearest",inline:"center"});
+}
+function toggleHabit(i){const k=mk();S.track[k]=S.track[k]||{};const a=S.track[k][i]=(S.track[k][i]||[]).slice(),p=a.indexOf(selDay);p<0?a.push(selDay):a.splice(p,1);save();renderTrack()}
+function setMood(m){const k=mk();S.mood[k]=Object.assign({},S.mood[k]);S.mood[k][selDay]=S.mood[k][selDay]===m?undefined:m;if(S.mood[k][selDay]===undefined)delete S.mood[k][selDay];save();renderTrack()}
+
+function show(v){view=v;$("v-bingo").hidden=v!=="bingo";$("v-track").hidden=v!=="track";$("tBingo").setAttribute("aria-pressed",v==="bingo");$("tTrack").setAttribute("aria-pressed",v==="track");
+ $("subt").textContent=v==="bingo"?"Шаршыны бас та, стикер жабыстыр":"Әдетіңді орындасаң, белгіле";v==="track"?renderTrack():renderBingo();scrollTo(0,0)}
+
+let tm=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.i!=null)return openCell(+t.dataset.i);
+ if(t.dataset.k!=null)return stick(+t.dataset.k);
+ if(t.dataset.d!=null){selDay=+t.dataset.d;return renderTrack()}
+ if(t.dataset.h!=null)return toggleHabit(+t.dataset.h);
+ if(t.dataset.m!=null)return setMood(+t.dataset.m);
+ switch(t.id){
+  case"tBingo":return show("bingo");case"tTrack":return show("track");
+  case"pClose":return closeSheet();
+  case"pClear":delete S.marks[cur];save();return closeSheet();
+  case"pEdit":$("editBox").hidden=false;$("goalInput").focus();return;
+  case"mPrev":ym=ym[1]?[ym[0],ym[1]-1]:[ym[0]-1,11];selDay=1;return renderTrack();
+  case"mNext":ym=ym[1]<11?[ym[0],ym[1]+1]:[ym[0]+1,0];selDay=1;return renderTrack();
+  case"hEdit":$("hInputs").innerHTML=S.habits.map((h,i)=>`<input type="text" id="hi${i}" value="${esc(h)}" placeholder="${i+1}-әдет" aria-label="${i+1}-әдет">`).join("");$("hSheet").classList.add("on");return;
+  case"hSave":S.habits=S.habits.map((_,i)=>$("hi"+i).value.trim());save();$("hSheet").classList.remove("on");return renderTrack();
+ }});
+document.addEventListener("input",e=>{const r=e.target.dataset.r;if(r!=null){S.rewards[+r]=e.target.value;save()}});
+for(const id of["sheet","hSheet"])$(id).addEventListener("click",e=>{if(e.target.id===id)id==="sheet"?closeSheet():$(id).classList.remove("on")});
+$("goalInput").addEventListener("keydown",e=>{if(e.key==="Enter")closeSheet()});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if($("sheet").classList.contains("on"))closeSheet();$("hSheet").classList.remove("on")}});
+
+// --- белсендіру коды
+const HASHES=new Set(["1879d865240182e2f14f0079", "758e4c539c59039b2d3f395f", "dc31bf416f26d950da9a599d", "cd749353bd7c1ae1e0451457", "ca495294f305fcd7b8b9ce93", "c4980781d69a266e498df99c", "83808db01442b845830b3167", "d53ad6801f8a3d51915194c7", "9a024463f83cac23e61299a3", "e975febcd12ab21c501fe7f4", "9925ad0ea3b4a2587a68d439", "337e751f1d9d554f6a9a5ec3", "849d50f551e398ec51b33fc7", "cb9f676897709579605c3d5a", "c1c3447e5e79ca31d01038e0", "ec60399ec025c99d5d60beb1", "f7ad5b624300390ff8727a7f", "a50e4a8c2a7c6199558b8205", "6848b458b66684ef0c58c28f", "b3932fe83efac79107da1d14", "bb8f27746ca0ea77147389dc", "43a8b4ae4e3554ad7a9e667a", "5c09b190d71a0f779d775186", "fa45eee9681bd585b50e1295", "003ac6efad809bb65c0e0541", "059b4838f91e97849a713402", "37f9d38bb6bbf471d01b6b30", "776f4ef61567fa484ae2f812", "c05abd1c101ea800f24daff6", "967097699409fa8fbe7c8e86", "4a5fa1fb1298250c1f1baff1", "488b2228955746bbcd43ded5", "2800326fbc0a5a21f726c8be", "8b3bdbcdb6d3671f05f5472b", "90297a49da45317aac168a54", "32c81f0c6aa5cf560d3f3db4", "76cf26140ce2b62318e7fff9", "5902a581fa79bd116e9a219a", "c8478e1126c3afe5409a4310", "4fb299feea17614150cc0277", "da85a7b8e4b545c7edc2b3a6", "fd5e410fbbd04574c31c0d84", "4ab045e9e001bb84addc0c06", "5cc73df5c8f5c75dafc3518b", "8aba5f9c04305344cfc51ca8", "641cf2e977afec9c01b77b91", "016ef034b775d41649c2d53f", "7d2dedd96462614078b392af", "f51cb93d24c9119a11bdc6cd", "75d8317eae2adb6c55fe0db1", "152303b48f413bf7ac80060a", "9551891f7ced48280123232c", "0a42ba99249b98bcf36c499e", "fca327b3bcfb1f898ecece08", "3a82d164d9947e6c504a6ba0", "7455c208cee79f54b3618da7", "f2343159f00abd52b52a6675", "d52f04351b34e71a1896b3e3", "fe1136d74a5480fe4048e52b", "8bee3ef973468804af26f959", "7b2902f3af62018d40fba790", "cabb703b99a07c42b1b4392e", "3a920b6ebca5de22d3e86309", "c69a83de6874f207c5fb4269", "9c86a93400ecebf27d86a57e", "291db115e00222d569d563a9", "70afb309fd2c07ab0dd9b0c9", "0fca00e5abbd654b683fed23", "67e39cd0f986bc55fe4b3163", "a72d167986bc02885075db16", "880979c186bb7faf30e25bee", "3e01ec139fc34a0c4aecb310", "8e45f38271e71afa6ff83093", "9cb45f340b1c379364b30676", "f7c7cdbebb6fd7b6686ab3b3", "7b948b95018d0ab71c4500bd", "218430f9b60a4c1bddc4767d", "d0f2b1a6f599440a4d0f55ba", "dea0d8421e2fe092bd4f1e2b", "ff8a9089c5ecc00f1de6d23c", "15e666ce695edbfd434a9ba2", "801909c744b0a87b85c01db2", "8a32e3e30f7b4547de87ac8d", "971f0450b37c3236879d7387", "e1fea33595b352dd557c9f46", "11051319396843f5de825cd9", "fc65aaa4e78932efaac1f83e", "27715b9db6dd619a951288b3", "55c070d809dd1f62fa299a87", "545d61858e036f88cd445bb9", "e7d009108d896e21f2cbd7cd", "f0a2da90959a40fe87817aec", "ecea7d75272b7d1de583777c", "872af5a3dc258a8ba978502d", "84e29a875f45b8aa464d9f2d", "a0a713508865fc6131dcb3f4", "ec56632057f702bc0c18cb72", "d3f42c1a9385392c733bd8d7", "e563b4d7079497b4a81660a8", "029c225436af915c22b305ac", "4af335568388d006b261ce22", "cf856c73795567a3894f6d6c", "25c917ebc8d167a88c61c489", "38b8da4cc8fbdb42c58c234b", "9181c47beca6e8024f706502", "3d15ec27ac28f6b424bd051e", "4d51d7a6b84bcebb2ff421bf", "96a5f89b660dc5a6599a2df5", "a24e01c01d3d3f3083ed6598", "024a2be23601ee87bf638332", "ddeadcd787f16a3488a6d706", "12411f05a854775687e3d602", "9211e9c7ba37cf0497138b60", "6108998c2f177e61b8228b4b", "138434e7ce3c2c8661e1c34b", "de198d842986df839380d6b3", "e01d062ddc4dd3884e43d0f3", "3d8ec4d13d498a39df7c18be", "1c054c11fb589116fa00a745", "0ecd582d7f92caba46ac10ed", "b2f03c8cb97b621db93a3f91", "94ff53adc2dde8c5abe7d74a", "cfd124ffe94683ba71326da6", "39be806cc7d698b1314f3974", "1286f3deb2b3c5384df9271b", "204ffb4b2cceecc8f453ff08", "b9f8436d96b4bd7ed961c8f0", "bfeae2758b66bf6f7649c1ec", "4a8cc96c640d12319efaf675", "5824c44a9c48dc40c7080892", "c01a55a0e46728235374ca7f", "bf269ecde757ceef1bc757ad", "569bf56c77272c8761ee5357", "6be1b05a44953d3c160156d5", "87a858c2aa7759aa120e3a84", "f03eaa4aaa3b352f7d301dfd", "ed2ed36686ee570e8c5555a5", "dd292cdcc1b811162d634203", "436cf433e433f218c45303c5", "a2d59042338c53bbd3b6d491", "a5151351b162024a7a1c6605", "19beeae35c88e6c2ede4bb33", "da61bf87d7a9695608da88e2", "1081dec2ce9c80c7a05f4098", "3d9bc9fdb347621931795f06", "b19be6f158c29afdea06a0cc", "7c9d7f09e8f57201af968a9a", "3991b9342a330862b2d079aa", "fda0e2a15728ab385bdc46b5", "d3ee4a895d616cd4f7ca0e4b", "5192ecb8f206a83a1f6a9119", "2f30ca44e2576eeffe16e7a7", "e6d827acc3c9cbd6dcadf3a2", "1d71621559c4a23e7016689a", "4cbf9d5ea9add72f937aeb86", "656299c17143c3af3cdaabb7", "117cebce4b439b0bf1152616", "bd3ebec54db4876d2903f882", "bdd4962866cf943a42aa5b64", "aed811ea86a930879ed9ff1d", "43ff6e3cb331d1879b0034a2", "fadd916d6f9a310b67860ec3", "f3b456c727f5e14799dc9703", "854fa58d59cbec927120364b", "52843c9eec2384a4578fde8f", "07e156050f73259d8b11764e", "4641b835b91861a1238ecf80", "2234f77224162aabc11c5baa", "490563582ab885b16727679d", "b27ab005801b1c4b9ada8eec", "7dbd5739eb24f0edd1112f6a", "64ca0bc75756015aad99ff54", "809a7a3387640c2d8f0193d2", "ecf678cc6bd6a1b6665ea910", "699cd592ae9504257732e704", "96ed7b714a26952230bbbe6c", "0c29625f3ff623c2fccf7767", "7eca114b8f1ae9b40d0b50ab", "7c000196f28f76a0b20704b8", "2a3e1437f5073747e14dba89", "ef09906136ccce183f9e044b", "ea24e6feaec1ae8a2a0196eb", "4874cdaaf0f22665659f574b", "5b6b286c152a038b62d9b336", "a906e8a1c9087424a889c43a", "79e193345db09cc81ac0828a", "f3c1b4a68a7ccab0690f3ae9", "fdfb1d6f7f2c4c4ad9bb48e8", "6290c8892b88fb8df19f8aaa", "59e34aa36ba945c2abbfbf3b", "5c8b20f76ea9c28e2bc6bd71", "38780d5acd7a30e873b314a5", "3a93d2297b210daeecff6384", "200d3a078623593626d408ac", "3727bb4d740aa01cf7dbab84", "f902c59b152ab8d52ec57e48", "15e44f500a0199ecb5df67f0", "05b16ddfef1697f2fa15aafa", "e0995a78dfff3cecbe953cfc", "1ee3e08372e7c6812cdf6b59", "e33027777ad1cfefea3a49e0", "72744818cb704414173664bc", "518f658d68230f370b3626c6", "2cc0a7e10fe9ddae7be92f45", "b146736ef7419db54f23d4bc", "3aa59b9837315f5a3e8caa2b", "2e1cb8eb638d177a06ceeb80", "701cc2b3b5f824b81d78db85", "3341817e0e25477636b56401", "b222985556341e0245edcda2", "548d2ef367ae7d7533d96a69", "566dc66242a8e53632874d7f", "e999a7911dfbf628769556d1", "bb37b23830d554b905ebbcaf", "fce458769df89d8ffbac9f7c", "2c8bb67ac58f1c1a6d4a2f97", "0f4718f1d327e78399d722fa", "36e9bf2655d9fe5f8a4339b9", "d21fae40b9e6e641b6e5d238", "1f14ac65ecc964ab400b6569", "f6428cd44aca2449f4db7fe2", "f51adc17d6411b2669558be3", "33096cd2a0b6ce3213c018f5", "c3e68420db0c0caff3820b0f", "a45584c1d9fcc0303af55b6a", "516a44792f05f76a6f4fa5d4", "bfea2362d6da98ae329f13ab", "9694693edb96404ce537f74c", "5f8e04a32660ce3a4137ee54", "fe119cf082aaeb7044c2a174", "24899b7a56382ed58f4bb784", "c4836ca77f8c4890be74fb2e", "340669ad7841cf18c5ea93ec", "24e8e9acae72df086beb69e7", "d9796bf76de79f900a11803c", "f3bbb4440297319a39a2af53", "5725352b94fe0f97d4f15b58", "c1a93574fae8b20da6fccc2f", "37a9e0e798e382fcbda146f0", "5c6d3faa4dca3e4b66109e58", "654c9b0973461709c45b2cdf", "f48943d17081ed59d95570b4", "d05e8118c508d4cb0b9b4927", "38ad245928c3bacc2ed49617", "63bcff5aa194110dd7b2343b", "4f42ea86978d5c0b0a9ed449", "1543a622ec3b6bbae9fecc8d", "cc82a1833ab739c25b2b0950", "b3c5529b54a9b436873374d8", "5c05858c23b78a67b82bc133", "c1322f6a9ed897ba1b701d7c", "8b0e9642f24ccd647e3107d2", "a8a6029f0847aa3f638996af", "2e7a803a9c7dbb03829b4713", "eb1617dee6b4391fbceebe7e", "ff9a366cff67b3e35bd1ed9a", "dc17cef2a6a3d5b7a0e6da4f", "d9d191dce30df765ef14257a", "bddab6acaefe488508432d1b", "f13b686664a88b09675a19c9", "e3bf034b407f55f896145274", "772b2aa45e7d235b4b7052e4", "fc6ccebd2018b44f28784dfe", "9d1e10f13c2f64bc5c271514", "eb62155f1a17cf97e070e027", "6c84cdc41327f295f03fbe8e", "95b37a22e75a457401a4b7e4", "71bf2dc1c7f63e1376f7d367", "eee329bdf4ee2a2c4e7ce08e", "99c09ba22c15fbb5657e2705", "2898cecebbfdb7e26f6edb0f", "d4c017299f4d741c819e3a3c", "9208afccca782e4793aa50ab", "4be39db1bd91a7c5566deead", "c6ec97b9fe3ff2c8568b7a31", "56742fa79e2e3bc6576a9caf", "8ac0476b3010dbfe1885b2bd", "88e16b24279fb62f66aafb5b", "85e72abc7ed16a046892cf26", "fce46e0c474353714ebacd1d", "ff7be13c346f8af6455f4c70", "8d9f6ff0bb71757be5333aa6", "8630deb9923ed6c8ce4899ab", "446a2c12ce9cef53530ab0d9", "0fab0fc70ec82b31ebf69c94", "f081a4b9a4651cd9a71949f6", "a40dfffa86206b37636adc05", "a4105ad49bc74811f51c4d04", "98a2812322a6ee90ee114f16", "ee97d114c260d97cef15c8b1", "396417281508269d05f1ef42", "89f74f00e4822e168d1d802f", "7a31b829d51cbce9cc9a0e1f", "bbaa9b5620ae10ff831f7a88", "6ed33c44dfbe0a2df297606b", "12368187bd93face778a4f8a", "a16670d80b44767a8e7dd68a", "99ffb099f51c66c5fef60ff5", "77f2cdd9eebad34b2ee754b4", "c9308198097d1d5905d2bd93"]);
+async function h24(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,24)}
+(function(){let ok=null;try{ok=localStorage.getItem("bingo-key")}catch(e){}
+ if(ok&&HASHES.has(ok)){$("gate").remove();return}
+ $("gForm").addEventListener("submit",async e=>{e.preventDefault();let c=$("gCode").value.trim().toUpperCase().replace(/\s+/g,"");
+  if(/^BNG[A-Z0-9]{8}$/.test(c))c="BNG-"+c.slice(3,7)+"-"+c.slice(7);
+  const h=await h24(c);if(HASHES.has(h)){try{localStorage.setItem("bingo-key",h)}catch(e){}$("gate").remove()}else $("gErr").textContent="Код қате. Қайта тексеріп көріңіз."})})();
+show("bingo");
+
+// --- орнату (PWA)
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let deferred=null,noInst=false;try{noInst=localStorage.getItem("bingo-noinst")==="1"}catch(e){}
+function showInst(){if(standalone||noInst)return;
+ $("instTxt").innerHTML=ios?'<ol><li>Төмендегі <b style="display:inline">«Бөлісу»</b> ⬆︎ батырмасын бас (Safari-де)</li><li><b style="display:inline">«Басты экранға қосу»</b> (На экран «Домой») таңда</li><li>«Қосу» бас — бинго телефонның бетінде тұрады</li></ol>'
+  :(deferred?'Бір басумен телефонның бетіне қосымша болып орнатылады.':'<ol><li>Chrome-да жоғарыдағы <b style="display:inline">⋮</b> батырмасын бас</li><li><b style="display:inline">«Басты экранға қосу»</b> немесе «Орнату» таңда</li></ol>');
+ $("instBtn").hidden=!deferred;$("inst").hidden=false}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;showInst()});
+$("instBtn").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$("inst").hidden=true});
+$("instNo").addEventListener("click",()=>{$("inst").hidden=true;try{localStorage.setItem("bingo-noinst","1")}catch(e){}});
+setTimeout(showInst,1200);
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
